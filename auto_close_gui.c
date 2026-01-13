@@ -23,14 +23,16 @@
 #define ID_EDIT_DELAY 1005
 #define ID_CHECK_FORCE 1006
 #define ID_LOGLIST 1007
+#define ID_BTN_TOPMOST 1008
 
 // 自定义消息
 #define WM_UPDATE_STATUS (WM_USER + 1)
 
 // 全局变量
 HINSTANCE hInst;
-HWND hWndMain, hListView, hEditDelay, hCheckForce, hBtnStart, hBtnStop, hBtnRefresh, hLogList;
+HWND hWndMain, hListView, hEditDelay, hCheckForce, hBtnStart, hBtnStop, hBtnRefresh, hLogList, hBtnTopmost;
 BOOL g_isMonitoring = FALSE;
+BOOL g_isTopmost = FALSE;
 HANDLE g_monitorThread = NULL;
 int g_closeCount = 0;
 
@@ -127,6 +129,7 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
             hBtnRefresh = CreateWindowW(L"BUTTON", L"刷新列表", WS_CHILD | WS_VISIBLE, 10, 260, 100, 35, hwnd, (HMENU)ID_BTN_REFRESH, hInst, NULL);
             hBtnStart = CreateWindowW(L"BUTTON", L"开始监控", WS_CHILD | WS_VISIBLE, 120, 260, 100, 35, hwnd, (HMENU)ID_BTN_START, hInst, NULL);
             hBtnStop = CreateWindowW(L"BUTTON", L"停止监控", WS_CHILD | WS_VISIBLE | WS_DISABLED, 230, 260, 100, 35, hwnd, (HMENU)ID_BTN_STOP, hInst, NULL);
+            hBtnTopmost = CreateWindowW(L"BUTTON", L"窗口置顶", WS_CHILD | WS_VISIBLE, 495, 260, 100, 35, hwnd, (HMENU)ID_BTN_TOPMOST, hInst, NULL);
             
             // 历史记录区域
             CreateWindowW(L"STATIC", L"执行历史记录:", WS_CHILD | WS_VISIBLE, 10, 310, 150, 20, hwnd, NULL, hInst, NULL);
@@ -148,6 +151,19 @@ LRESULT CALLBACK WndProc(HWND hwnd, UINT msg, WPARAM wParam, LPARAM lParam) {
                 case ID_BTN_REFRESH: RefreshList(hListView); break;
                 case ID_BTN_START: StartMonitoring(); break;
                 case ID_BTN_STOP: StopMonitoring(); break;
+                case ID_BTN_TOPMOST: {
+                    g_isTopmost = !g_isTopmost;
+                    if (g_isTopmost) {
+                        SetWindowPos(hwnd, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+                        SetWindowTextW(hBtnTopmost, L"取消置顶");
+                        AddToLog(L"窗口已设置置顶。");
+                    } else {
+                        SetWindowPos(hwnd, HWND_NOTOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE);
+                        SetWindowTextW(hBtnTopmost, L"窗口置顶");
+                        AddToLog(L"窗口已取消置顶。");
+                    }
+                    break;
+                }
             }
             break;
         }
